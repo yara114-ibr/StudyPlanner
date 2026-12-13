@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>GPA Calculator (4.00 Scale)</h1>
+  <p>Add your courses, credit hours, and grades to calculate your cumulative GPA automatically.</p>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="label">Calculated GPA</div><div class="value">{{ "%.2f"|format(gpa) }} / 4.00</div></div>
+  <div class="kpi-card"><div class="label">Total Credits</div><div class="value">{{ "%.1f"|format(total_credits) }}</div></div>
+  <div class="kpi-card"><div class="label">Courses Count</div><div class="value">{{ courses|length }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Add Course Grade</h2>
+    <form method="POST" action="{{ url_for('add_gpa_course') }}">
+      <label>Course Name</label>
+      <input type="text" name="course_name" placeholder="e.g., Operating Systems" required>
+
+      <label>Credit Hours</label>
+      <input type="number" name="credit_hours" step="0.5" min="1" max="6" value="3" required>
+
+      <label>Expected Grade</label>
+      <select name="grade">
+        {% for g, pts in grade_points.items() %}
+          <option value="{{ g }}">{{ g }} ({{ "%.2f"|format(pts) }})</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-full">+ Add Course</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Registered Courses ({{ courses|length }})</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Course</th>
+          <th>Credits</th>
+          <th>Grade</th>
+          <th>Points</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td><strong>{{ c.course_name }}</strong></td>
+          <td>{{ c.credit_hours }}</td>
+          <td><span class="badge badge-done">{{ c.grade }}</span></td>
+          <td>{{ "%.2f"|format(grade_points.get(c.grade, 0.0)) }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_gpa_course', course_id=c.id) }}">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
